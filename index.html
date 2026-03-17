@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Engineering — 12-Week Learning Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
+.container{max-width:800px;margin:0 auto}
+.header{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.header h1{font-size:22px;font-weight:600;margin-bottom:.3rem}
+.header p{font-size:14px;color:#666;line-height:1.6}
+.tabs{display:flex;border-bottom:1px solid #e5e5e5;margin-bottom:1.25rem;background:#fff;border-radius:12px 12px 0 0;padding:.5rem .5rem 0;gap:4px}
+.tb{padding:8px 16px;font-size:13px;cursor:pointer;background:none;border:none;border-bottom:2.5px solid transparent;color:#888;margin-bottom:-1px;font-family:inherit;border-radius:8px 8px 0 0;transition:all .15s}
+.tb.on{color:#185FA5;border-bottom-color:#185FA5;font-weight:500;background:#f0f6ff}
+.tb:hover{color:#333;background:#f9f9f9}
+.sec{display:none}.sec.on{display:block}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.sc{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:.9rem;text-align:center}
+.sn{font-size:22px;font-weight:600;color:#111}.sl{font-size:11px;color:#999;margin-top:2px;font-weight:500}
+.prog-wrap{height:5px;background:#eee;border-radius:3px;margin-bottom:1.25rem;overflow:hidden}
+.prog-fill{height:100%;background:#185FA5;border-radius:3px;transition:width .3s}
+.wh{display:flex;align-items:center;gap:10px;cursor:pointer;padding:.5rem .6rem;border-radius:8px;transition:background .1s}
+.wh:hover{background:#f5f5f3}
+.wb{display:none;padding:.5rem 0 0}.wb.open{display:block}
+.ti{display:flex;align-items:flex-start;gap:8px;padding:5px 6px;font-size:13px;cursor:pointer;line-height:1.5;border-radius:5px}
+.ti:hover{background:#f5f5f3}
+.ti.done span{text-decoration:line-through;color:#bbb}
+.ti input{margin-top:2px;flex-shrink:0;cursor:pointer;width:14px;height:14px;accent-color:#185FA5}
+.tbtn{background:#f9f9f7;border:1px solid #e5e5e5;border-radius:10px;padding:10px 13px;text-align:left;cursor:pointer;font-size:13px;color:#333;width:100%;font-family:inherit;line-height:1.55;transition:background .1s}
+.tbtn:hover{background:#fff;border-color:#bbb}
+.tag-p{background:#EEEDFE;color:#534AB7;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.tag-t{background:#E1F5EE;color:#0F6E56;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.tag-b{background:#E6F1FB;color:#185FA5;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.tag-a{background:#FAEEDA;color:#854F0B;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.tag-c{background:#FAECE7;color:#993C1D;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.tag-g{background:#EAF3DE;color:#3B6D11;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.wsel{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:1rem}
+.wsb{padding:4px 11px;font-size:11px;border:1px solid #e5e5e5;border-radius:6px;cursor:pointer;background:#fff;color:#888;font-family:inherit;transition:all .15s}
+.wsb.on{background:#E6F1FB;color:#185FA5;border-color:#85B7EB;font-weight:500}
+.day-block{border-top:1px solid #f0f0f0;padding:.6rem 0}
+.day-label{font-size:10px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+.day-title{font-size:13px;font-weight:500;margin-bottom:.4rem;color:#333}
+.cat-title{font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem}
+.mini-bar-wrap{height:3px;background:#eee;border-radius:2px;width:50px;overflow:hidden;display:inline-block;vertical-align:middle}
+.mini-bar{height:100%;background:#185FA5;border-radius:2px;transition:width .3s}
+.phase-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:5px}
+code{font-family:'SF Mono',Monaco,monospace;font-size:12px;background:#f0f0ee;padding:1px 5px;border-radius:4px;color:#c7254e}
+@media(max-width:540px){.stats{grid-template-columns:1fr 1fr}.q-grid{grid-template-columns:1fr}body{padding:1rem .4rem}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:.5rem">
+    <div style="font-size:28px">🐍</div>
+    <div style="flex:1">
+      <h1>Python for Data Engineering</h1>
+      <p style="margin:0">12-Week mastery plan · 288 tasks · from basic to production-ready</p>
+    </div>
+    <button onclick="lsClear()" title="Reset all progress" style="font-size:12px;padding:5px 10px;border:1px solid #e5e5e5;border-radius:7px;background:#fff;color:#aaa;cursor:pointer;font-family:inherit;white-space:nowrap">↺ Reset</button>
+  </div>
+</div>
+
+<div class="stats" id="statsGrid"></div>
+<div class="prog-wrap"><div class="prog-fill" id="globalBar" style="width:0%"></div></div>
+
+<div style="background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;margin-bottom:1rem">
+<div class="tabs">
+  <button class="tb on" onclick="showT('map',this)">🗺 Mind map</button>
+  <button class="tb" onclick="showT('plan',this)">📅 12-week plan</button>
+  <button class="tb" onclick="showT('track',this)">✅ Daily tracker</button>
+  <button class="tb" onclick="showT('teach',this)">🎓 Study topics</button>
+</div>
+<div style="padding:1rem">
+
+<!-- MIND MAP -->
+<div class="sec on" id="sec-map">
+<p style="font-size:13px;color:#888;margin-bottom:1rem;line-height:1.6">Your complete Python DE learning map. Each topic links to a curated search so you can dive deep immediately.</p>
+<svg width="100%" viewBox="0 0 680 530">
+<defs>
+  <style>
+    .nbox{cursor:pointer;transition:opacity .15s}.nbox:hover{opacity:.85}
+    .th{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;font-weight:500}
+    .ts{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#888}
+  </style>
+</defs>
+<line x1="340" y1="262" x2="340" y2="108" stroke="#B5D4F4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="340" y1="262" x2="500" y2="174" stroke="#9FE1CB" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="340" y1="262" x2="500" y2="350" stroke="#FAC775" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="340" y1="262" x2="340" y2="444" stroke="#CCC8F0" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="340" y1="262" x2="180" y2="350" stroke="#F5C4B3" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="340" y1="262" x2="180" y2="174" stroke="#C0DD97" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+<!-- Centre -->
+<g class="nbox" onclick="window.open('https://realpython.com/learning-paths/python-data-engineering/','_blank')">
+  <rect x="230" y="236" width="220" height="52" rx="10" fill="#E6F1FB" stroke="#85B7EB" stroke-width="1"/>
+  <text class="th" x="340" y="255" text-anchor="middle" dominant-baseline="central" fill="#0C447C">Python for</text>
+  <text class="th" x="340" y="273" text-anchor="middle" dominant-baseline="central" fill="#0C447C">data engineering</text>
+</g>
+
+<!-- Core Python -->
+<g class="nbox" onclick="window.open('https://realpython.com/python3-object-oriented-programming/','_blank')">
+  <rect x="268" y="60" width="144" height="44" rx="8" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1"/>
+  <text class="th" x="340" y="82" text-anchor="middle" dominant-baseline="central" fill="#3C3489">Core Python</text>
+</g>
+<text class="ts" x="340" y="112" text-anchor="middle">OOP · generators · decorators · typing</text>
+
+<!-- Data wrangling -->
+<g class="nbox" onclick="window.open('https://pandas.pydata.org/docs/user_guide/index.html','_blank')">
+  <rect x="418" y="152" width="160" height="44" rx="8" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="1"/>
+  <text class="th" x="498" y="174" text-anchor="middle" dominant-baseline="central" fill="#085041">Data wrangling</text>
+</g>
+<text class="ts" x="498" y="206" text-anchor="middle">pandas · numpy · data cleaning</text>
+
+<!-- File formats -->
+<g class="nbox" onclick="window.open('https://arrow.apache.org/docs/python/','_blank')">
+  <rect x="420" y="328" width="156" height="44" rx="8" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1"/>
+  <text class="th" x="498" y="350" text-anchor="middle" dominant-baseline="central" fill="#633806">File formats</text>
+</g>
+<text class="ts" x="498" y="382" text-anchor="middle">parquet · avro · delta lake</text>
+
+<!-- Databases & APIs -->
+<g class="nbox" onclick="window.open('https://docs.sqlalchemy.org/en/20/','_blank')">
+  <rect x="248" y="422" width="184" height="44" rx="8" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1"/>
+  <text class="th" x="340" y="444" text-anchor="middle" dominant-baseline="central" fill="#3C3489">Databases &amp; APIs</text>
+</g>
+<text class="ts" x="340" y="476" text-anchor="middle">SQLAlchemy · psycopg2 · Redis · REST</text>
+
+<!-- PySpark -->
+<g class="nbox" onclick="window.open('https://spark.apache.org/docs/latest/api/python/','_blank')">
+  <rect x="100" y="328" width="160" height="44" rx="8" fill="#FAECE7" stroke="#F0997B" stroke-width="1"/>
+  <text class="th" x="180" y="350" text-anchor="middle" dominant-baseline="central" fill="#712B13">PySpark / big data</text>
+</g>
+<text class="ts" x="180" y="382" text-anchor="middle">RDD · DataFrames · AQE · streaming</text>
+
+<!-- Pipelines & ops -->
+<g class="nbox" onclick="window.open('https://airflow.apache.org/docs/','_blank')">
+  <rect x="98" y="152" width="164" height="44" rx="8" fill="#EAF3DE" stroke="#97C459" stroke-width="1"/>
+  <text class="th" x="180" y="174" text-anchor="middle" dominant-baseline="central" fill="#27500A">Pipelines &amp; ops</text>
+</g>
+<text class="ts" x="180" y="206" text-anchor="middle">Airflow · pytest · Docker · logging</text>
+
+<text class="ts" x="340" y="22" text-anchor="middle">Click any topic to open official documentation</text>
+</svg>
+</div>
+
+<!-- 12-WEEK PLAN -->
+<div class="sec" id="sec-plan"><div id="planHolder"></div></div>
+
+<!-- DAILY TRACKER -->
+<div class="sec" id="sec-track">
+  <div class="wsel" id="wsel"></div>
+  <div id="trackHolder"></div>
+</div>
+
+<!-- STUDY TOPICS -->
+<div class="sec" id="sec-teach">
+<p style="font-size:13px;color:#888;margin-bottom:1rem;line-height:1.6">Curated search queries for each topic. Click any question to search for it — opens a Google search with the exact concept so you can find tutorials, documentation and exercises.</p>
+<div id="teachHolder"></div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+const PH=[
+  {n:"Phase 1 — Foundations",w:[1,2],bg:"#EEEDFE",tc:"#534AB7"},
+  {n:"Phase 2 — Data layer",w:[3,4,5,6],bg:"#E1F5EE",tc:"#0F6E56"},
+  {n:"Phase 3 — Big data & production",w:[7,8,9,10,11,12],bg:"#FAEEDA",tc:"#854F0B"}
+];
+function phOf(w){return PH.find(p=>p.w.includes(w))||PH[0];}
+
+const W=[
+ {w:1,theme:"Python essentials for DE",days:[
+  {d:"Mon",t:"Functions & data structures",ts:["Write 5 functions using *args/**kwargs with type hints","Practise list, dict, set comprehensions — 10 exercises each","Understand pass-by-reference: mutate a list inside a function","Solve 2 HackerRank Easy problems using dictionaries"]},
+  {d:"Tue",t:"Object-oriented programming",ts:["Build a DataRecord class with __init__, __repr__, __len__","Build a CSVReader class inheriting from a BaseReader class","Practise @staticmethod and @classmethod — 2 examples each","Write a class with @property and @setter for a validated field"]},
+  {d:"Wed",t:"File I/O & error handling",ts:["Read/write text files with open() using with statements","Manually parse a CSV file row-by-row without pandas","Create 2 custom exceptions: DataValidationError, EmptyFileError","Wrap a file reader with try/except/else/finally properly"]},
+  {d:"Thu",t:"Generators & iterators",ts:["Write 3 generators using yield — include a chunked file reader","Build a large-file line reader using a generator to save memory","Implement a custom iterator with __iter__ and __next__","Compare generator vs list performance on 1M items using timeit"]},
+  {d:"Fri",t:"Mini project: CSV validator",ts:["Build a CSVValidator class — check headers, types, required fields","Add docstrings to every class and function you wrote this week","Push to GitHub with a README explaining what the validator does","Self-quiz: can you explain every topic from Mon–Thu?"]},
+  {d:"Wknd",t:"Consolidation",ts:["Solve 3 Python Medium problems on HackerRank","Set up a virtual environment and requirements.txt for all projects","Watch one tutorial: Python best practices for data engineers"]}
+ ]},
+ {w:2,theme:"Advanced Python patterns",days:[
+  {d:"Mon",t:"Decorators",ts:["Write a @timer decorator that logs execution time","Write a @retry(max=3) decorator with exponential backoff","Use functools.wraps to preserve wrapped function metadata","Build a @log_call decorator logging function name, args, result"]},
+  {d:"Tue",t:"Context managers & collections",ts:["Build a DatabaseConnection context manager with __enter__/__exit__","Use contextlib.contextmanager to write a simpler context manager","Practise defaultdict, Counter, namedtuple, deque — 2 examples each","Build a word-frequency counter using Counter on a text file"]},
+  {d:"Wed",t:"Type hints & Pydantic",ts:["Add type hints to all Week 1 functions","Install Pydantic — create 3 data models with field validators","Use Optional, Union, List, Dict from the typing module","Run mypy on your code and fix at least 3 type errors"]},
+  {d:"Thu",t:"Concurrency for DE",ts:["Understand GIL — why threads don't help CPU-bound work","Write a concurrent file downloader with ThreadPoolExecutor","Use ProcessPoolExecutor for CPU-bound data transform — compare speed","Compare: sequential vs threaded I/O performance on 100 files"]},
+  {d:"Fri",t:"ETL skeleton project",ts:["Build Extractor, Transformer, Loader classes","Add @timer and @retry decorators to relevant methods","Use Pydantic to validate the pipeline config object","Push to GitHub with README and requirements.txt"]},
+  {d:"Wknd",t:"Consolidation",ts:["Practise 3 more decorator patterns: cache, auth, rate-limit","Read: Python packaging guide — __init__.py and module structure","Refactor Week 1 CSV validator to use Pydantic for validation"]}
+ ]},
+ {w:3,theme:"Pandas — loading & exploration",days:[
+  {d:"Mon",t:"DataFrames basics",ts:["Read CSV, JSON, Excel: pd.read_csv, read_json, read_excel","Use info(), describe(), shape, dtypes, nunique() on a real dataset","Set column dtypes on load — compare memory before and after","Explore with head(), tail(), sample(10)"]},
+  {d:"Tue",t:"Selecting & filtering",ts:["Master loc[] and iloc[] — write 10 exercises each","Boolean indexing: filter with 3+ simultaneous conditions","Use .query() for readable SQL-like filtering","Select column subsets and rename with rename()"]},
+  {d:"Wed",t:"Missing data",ts:["Find nulls: isnull().sum(), info() — get the full picture","Try every fill strategy: mean, median, mode, ffill, bfill","dropna() with axis=, thresh= — understand each parameter","Interpolate a time-series column with df.interpolate()"]},
+  {d:"Thu",t:"Sorting & reshaping",ts:["sort_values() — multi-column, na_position, ascending/descending","melt() to convert wide to long format","pivot_table() with multiple aggfuncs and margins=True","stack() and unstack() on a multi-index DataFrame"]},
+  {d:"Fri",t:"EDA project",ts:["Download Kaggle Titanic or any UCI dataset","Full EDA: shape, nulls, dtypes, distributions, correlations","Document 5 data quality issues found","Export as a clean, commented Jupyter notebook"]},
+  {d:"Wknd",t:"Consolidation",ts:["Solve 5 pandas exercises from Kaggle notebooks","Read: pandas Indexing and Selecting Data documentation","Summarise your 10 most useful pandas methods in personal notes"]}
+ ]},
+ {w:4,theme:"Pandas — transformation & aggregation",days:[
+  {d:"Mon",t:"Apply & vectorization",ts:["apply() on rows (axis=1) and columns (axis=0) with custom functions","map() vs apply() — encode a categorical column with each","Convert a loop-based transformation to vectorized with np.where","Benchmark: loop vs apply vs vectorized on 500K rows"]},
+  {d:"Tue",t:"GroupBy & aggregation",ts:["groupBy().agg() with 3+ functions simultaneously","transform() — add group-level stats back to the original DataFrame","pivot_table() with values, index, columns, aggfunc, margins","Named aggregation: groupby().agg(avg=('col','mean'))"]},
+  {d:"Wed",t:"Merging & joining",ts:["merge() — inner, left, right, outer on real datasets","Use indicator=True to find unmatched rows after a join","concat() — stacking rows and side-by-side columns","Resolve column conflicts with suffixes= after a join"]},
+  {d:"Thu",t:"Strings & datetime",ts:["String ops: .str.lower(), strip(), replace(), extract() with regex","pd.to_datetime() with format=, errors='coerce'","dt accessor: .year, .month, .weekday, .hour on a datetime column","Resample daily data to monthly: .resample('ME').sum()"]},
+  {d:"Fri",t:"Full cleaning pipeline",ts:["Build a complete cleaning function for a messy CSV","Steps: load → cast types → nulls → dedup → normalise strings → validate","Add logging to every transformation step","Write output as a clean Parquet file"]},
+  {d:"Wknd",t:"Consolidation",ts:["Complete one Kaggle data cleaning notebook","Build a reusable DataCleaner class wrapping the pipeline","Read: pandas performance tips — chunking and memory optimisation"]}
+ ]},
+ {w:5,theme:"File formats & storage",days:[
+  {d:"Mon",t:"CSV & JSON deep dive",ts:["Handle CSV edge cases: encoding, delimiters, bad rows, chunksize=","Process a large CSV in chunks and concat results","Flatten nested JSON with pd.json_normalize() and recursion","Compare file sizes: same dataset as CSV vs JSON"]},
+  {d:"Tue",t:"Parquet",ts:["Understand columnar storage — why analytics reads are faster","Write/read Parquet with pyarrow and fastparquet engines","Test compressions: snappy vs gzip vs zstd — size and speed","Read specific columns only to test projection pushdown savings"]},
+  {d:"Wed",t:"Avro & schema evolution",ts:["Install fastavro — write and read your first Avro file","Define Avro schema in JSON with required fields and defaults","Test schema evolution: add a new optional field, read old data","Decide: when Avro (streaming) vs Parquet (analytics)?"]},
+  {d:"Thu",t:"Delta Lake basics",ts:["Install delta-rs — create your first Delta table from a DataFrame","Perform insert, update, delete on a Delta table","Use time travel: read a previous version with as_of_version=","Run a merge (upsert) and understand ACID guarantees"]},
+  {d:"Fri",t:"Format comparison project",ts:["Write one dataset in CSV, JSON, Parquet, Avro, Delta Lake","Measure: file size, read time, write time, schema enforcement","Build convert_format(input_path, output_format) utility","Write a markdown: when to use each format in a DE pipeline"]},
+  {d:"Wknd",t:"Consolidation",ts:["Read: Databricks blog — Why Apache Parquet?","Practise reading compressed Parquet from a public S3 bucket","Build a format decision matrix: format × use-case × pros/cons"]}
+ ]},
+ {w:6,theme:"Cloud storage & config",days:[
+  {d:"Mon",t:"File system mastery",ts:["Master pathlib.Path: glob, mkdir, rename, unlink, stat","shutil: copy, move, copytree, rmtree — batch file operations","Walk a directory recursively and categorise files by extension","Build a file organiser: move files into dated subfolders"]},
+  {d:"Tue",t:"AWS S3 with boto3",ts:["Set up boto3 credentials via AWS CLI or env variables","Upload, download, list, delete S3 objects","Read CSV from S3 directly into pandas: pd.read_csv('s3://...')","Write a DataFrame as Parquet to S3 using s3fs or BytesIO"]},
+  {d:"Wed",t:"GCP Cloud Storage",ts:["Set up google-cloud-storage with a service account key","Upload/download files, list blobs, manage metadata","Read/write from GCS with pandas using gcsfs","Understand GCS IAM: service accounts, roles, least privilege"]},
+  {d:"Thu",t:"Config & secrets",ts:["Use python-decouple: .env file, load with config()","Rule: never hardcode credentials — add .env to .gitignore","Build a Config class with Pydantic validating all required env vars","Understand env vars vs .env files vs secrets managers"]},
+  {d:"Fri",t:"File ingestion utility",ts:["Build FileIngester: detect format, validate, load to DataFrame","Support local paths and S3/GCS URIs","Add retry logic, logging, and row count validation","Write pytest tests with mocked S3 using unittest.mock"]},
+  {d:"Wknd",t:"Consolidation",ts:["Read: 12-factor app principles relevant to DE pipelines","Migrate one earlier local pipeline to use cloud storage I/O","Review pathlib cheatsheet — be fluent with file operations"]}
+ ]},
+ {w:7,theme:"Databases with Python",days:[
+  {d:"Mon",t:"psycopg2 & PostgreSQL",ts:["Connect to PostgreSQL, execute queries, fetch with psycopg2","Parameterised queries: cursor.execute('SELECT * FROM t WHERE id=%s',(id,))","Bulk insert with execute_values() — compare vs executemany()","Handle transactions: commit on success, rollback on exception"]},
+  {d:"Tue",t:"SQLAlchemy Core",ts:["Create engine, MetaData, Table definitions programmatically","Execute select/insert/update/delete with Core API","Reflect existing tables with autoload_with= — no manual definitions","Connection pooling: pool_size, max_overflow, pool_timeout"]},
+  {d:"Wed",t:"SQLAlchemy ORM",ts:["Define declarative models with Base and Column types","Session CRUD: session.add(), query(), delete()","One-to-many relationship with ForeignKey and relationship()","Use scoped_session for thread-safe session management"]},
+  {d:"Thu",t:"pandas ↔ databases",ts:["df.to_sql(name, engine, if_exists='append', index=False)","pd.read_sql_query('SELECT...', engine) with parameterised queries","Large table in chunks: read_sql with chunksize=","Build a generic db_ingest(df, table, engine) with upsert logic"]},
+  {d:"Fri",t:"DB ingestion pipeline",ts:["Build: read Parquet from S3 → clean → write to PostgreSQL","Add idempotency: check if batch already exists before insert","Handle errors: rollback on DB error, log the failed batch","Write 3 unit tests: transformer, ingestor, connection check"]},
+  {d:"Wknd",t:"Consolidation",ts:["Migrate a CSV-based pipeline to persist data in PostgreSQL","Explore alembic for database schema migrations","Read: SQLAlchemy 2.0 — understand the new execute() API"]}
+ ]},
+ {w:8,theme:"NoSQL & REST APIs",days:[
+  {d:"Mon",t:"MongoDB with pymongo",ts:["CRUD: insert_one, find_one, update_one, delete_one","Query operators: $gt, $in, $regex, $and, $or","Aggregation pipeline: $match → $group → $sort → $project","Load a MongoDB collection into a pandas DataFrame"]},
+  {d:"Tue",t:"Redis caching",ts:["Connect with redis-py: set, get, delete, expire (TTL)","Cache layer: check Redis first, fallback to DB query","Build a @cache(ttl=300) decorator using Redis","Redis data types: Hash for records, List for queues, Set for dedup"]},
+  {d:"Wed",t:"REST API consumption",ts:["requests: GET/POST with headers, query params, Bearer auth","Pagination: offset-based and cursor-based — handle both","Retry with tenacity: stop_after_attempt, wait_exponential","Flatten a nested JSON API response into a clean DataFrame"]},
+  {d:"Thu",t:"API client patterns",ts:["Build APIClient class: session, base URL, auth, headers","Rate limits: check X-RateLimit-Remaining, sleep if needed","Store raw responses to S3 as JSON (data landing zone pattern)","Handle 4xx vs 5xx differently: skip vs raise vs retry"]},
+  {d:"Fri",t:"API ingestion project",ts:["Choose a public API (Open-Meteo, ExchangeRate-API, etc.)","Ingest → transform → load into PostgreSQL","Add checkpointing: save last fetched timestamp","Prepare for Airflow scheduling in Week 11"]},
+  {d:"Wknd",t:"Consolidation",ts:["Review: NoSQL vs relational — decision guide for DE","Explore ElasticSearch basics with elasticsearch-py","Build a second API reader for a different public data source"]}
+ ]},
+ {w:9,theme:"PySpark fundamentals",days:[
+  {d:"Mon",t:"SparkSession & RDDs",ts:["Create SparkSession, configure master for local mode","RDD from lists and text files: sc.parallelize, sc.textFile","Transformations: map, filter, flatMap, reduceByKey, sortBy","Actions: collect, count, take, first, saveAsTextFile"]},
+  {d:"Tue",t:"DataFrames — loading & schema",ts:["Read CSV/JSON/Parquet with explicit StructType schema","Never use inferSchema in production — always define schema explicitly","printSchema(), show(truncate=False), describe(), count()","select, alias, cast with pyspark.sql.functions"]},
+  {d:"Wed",t:"Transformations",ts:["filter, select, withColumn, drop, distinct, dropDuplicates","Join types: inner, left, right, full, cross, broadcast","groupBy().agg() — sum, count, avg, max, countDistinct","Window functions: rank(), dense_rank(), row_number(), lead(), lag()"]},
+  {d:"Thu",t:"Spark SQL",ts:["df.createOrReplaceTempView('table') — register a view","spark.sql('SELECT...') — run SQL and compare to DataFrame API","df.explain() — read the plan: scan, filter, join, shuffle stages","Understand lazy evaluation: transformations recorded, actions execute"]},
+  {d:"Fri",t:"PySpark pipeline project",ts:["Replicate Week 4 pandas pipeline entirely in PySpark","Read Parquet → clean → aggregate → write Parquet output","Use SparkSQL for the aggregation step","Compare: code length, readability, performance vs pandas"]},
+  {d:"Wknd",t:"Consolidation",ts:["Set up Databricks Community Edition (free) for cloud Spark","Solve 5 PySpark exercises from Databricks notebooks","Read: Spark docs — DataFrames vs RDDs — when to use each"]}
+ ]},
+ {w:10,theme:"PySpark performance & streaming",days:[
+  {d:"Mon",t:"Partitioning & shuffles",ts:["Print df.rdd.getNumPartitions() — understand what it means","repartition(n): full shuffle — use to increase or rebalance","coalesce(n): avoids shuffle — only use to decrease partition count","Find shuffle stages in df.explain() output"]},
+  {d:"Tue",t:"Optimisation techniques",ts:["Broadcast join: from pyspark.sql.functions import broadcast","cache() vs persist() with MEMORY_ONLY and MEMORY_AND_DISK","Enable AQE: spark.conf.set('spark.sql.adaptive.enabled','true')","Predicate pushdown: add filter before join, verify with explain()"]},
+  {d:"Wed",t:"Writing partitioned data",ts:["df.write.parquet(path, partitionBy=['year','month'])","Write Delta: df.write.format('delta').mode('overwrite').save(path)","Write modes: overwrite, append, errorIfExists, ignore — test each","Read with partition pruning — verify filtering with explain()"]},
+  {d:"Thu",t:"Structured Streaming",ts:["Understand micro-batch vs continuous processing modes","Create a file stream: spark.readStream.format('csv').load(dir)","Apply groupBy aggregation on a streaming DataFrame","Write to console sink, then Parquet sink with checkpointLocation"]},
+  {d:"Fri",t:"Batch pipeline project",ts:["Build: read Delta → validate → transform → aggregate → write Delta","Partition output by date — verify partition pruning works","Add Python logging and a schema check before writing","Document the execution plan with df.explain(extended=True)"]},
+  {d:"Wknd",t:"Consolidation",ts:["Read: Databricks AQE documentation","Watch one Spark Summit performance talk on YouTube","Open Spark UI on your local job — identify the slowest stage"]}
+ ]},
+ {w:11,theme:"Airflow orchestration",days:[
+  {d:"Mon",t:"Airflow concepts",ts:["Understand: DAGs, Tasks, Operators, Scheduler, XComs, Executor","Set up Airflow locally with docker-compose (official image)","Explore UI: DAG view, Graph view, Grid view, task logs","Task lifecycle: none → queued → running → success/failed"]},
+  {d:"Tue",t:"Your first DAG",ts:["3-task DAG with PythonOperator: extract → transform → load","Set dependencies: task_a >> task_b >> task_c","Add a BashOperator to run a shell command","Trigger manually from UI and read the task logs"]},
+  {d:"Wed",t:"Advanced DAG patterns",ts:["XComs: xcom_push() in one task, xcom_pull() in downstream","BranchPythonOperator: conditional task execution based on data","TaskGroup to organise complex DAGs into logical sections","Dynamic task mapping: .expand() for parameterised tasks (Airflow 2.3+)"]},
+  {d:"Thu",t:"Connections & hooks",ts:["Create Airflow Connections: PostgreSQL, S3, GCS in the UI","Use hooks: PostgresHook.get_conn(), S3Hook.load_file()","Airflow Variables: store config with Variable.get()","Rule: no credentials in DAG code — always use Connections"]},
+  {d:"Fri",t:"End-to-end DAG project",ts:["Full DAG: API fetch → S3 landing → transform → load to PostgreSQL","retries=3, retry_delay=timedelta(minutes=5) on key tasks","email_on_failure=True — set up SMTP or use a dummy for testing","Cron schedule: daily at 6 AM — test with backfill for 3 days"]},
+  {d:"Wknd",t:"Consolidation",ts:["Read: Airflow best practices documentation (official)","Explore Prefect or Dagster as modern Airflow alternatives","Refactor one Week 7-8 pipeline into a clean Airflow DAG"]}
+ ]},
+ {w:12,theme:"Production readiness & capstone",days:[
+  {d:"Mon",t:"Logging & monitoring",ts:["Configure logging: FileHandler, StreamHandler, log rotation","Add structured logging with python-json-logger","Build get_logger(name) utility returning a pre-configured logger","Log levels: DEBUG for dev, INFO for pipeline steps, ERROR for failures"]},
+  {d:"Tue",t:"Testing with pytest",ts:["Unit tests for 3 transformation functions with pytest","@pytest.fixture returning sample DataFrames as test data","Mock S3 and PostgreSQL with unittest.mock.patch","@pytest.mark.parametrize to test multiple input/output pairs"]},
+  {d:"Wed",t:"Data validation",ts:["Install Pandera — define a DataFrameSchema with column checks","Validate: schema, null constraints, value ranges, regex patterns","Fail the pipeline by raising an exception on validation failure","Wrap your ETL loader with a validation step before every write"]},
+  {d:"Thu",t:"Docker for DE",ts:["Dockerfile for your Python pipeline: base image, deps, entrypoint","docker-compose.yml: app + PostgreSQL + Redis with healthchecks","Use env_file: .env in compose, volumes for data persistence","docker build and docker-compose up — test the full pipeline"]},
+  {d:"Fri",t:"CI/CD basics",ts:["GitHub Actions: .github/workflows/test.yml — run pytest on every push","pre-commit: black (formatter), flake8 (linter), mypy (types)","Build and push Docker image in CI to GitHub Container Registry","Deploy: pipeline on a schedule via GitHub Actions cron trigger"]},
+  {d:"Wknd",t:"Capstone project",ts:["Build: public API → S3 landing zone → PySpark transform → Delta Lake → PostgreSQL","Orchestrate the full pipeline with an Airflow DAG","Add: structured logging, pytest tests, Pandera data checks, Docker packaging","Write a full README with architecture diagram — this is your portfolio project"]}
+ ]}
+];
+
+const TQ=[
+ {c:"Core Python",tag:"tag-p",qs:[
+  "Python generators data engineering tutorial site:realpython.com",
+  "Python decorators retry timer pattern site:realpython.com",
+  "Python OOP exercises data engineer",
+  "Python threading vs multiprocessing data engineering"
+ ]},
+ {c:"Data wrangling",tag:"tag-t",qs:[
+  "pandas groupby agg transform tutorial site:pandas.pydata.org",
+  "pandas merge join types cheatsheet",
+  "processing large CSV pandas chunksize memory efficient",
+  "pandas window functions rolling cumsum resample"
+ ]},
+ {c:"File formats",tag:"tag-a",qs:[
+  "Apache Parquet vs CSV analytics performance python pyarrow",
+  "delta lake python ACID transactions tutorial",
+  "Avro schema evolution fastavro python tutorial",
+  "parquet partitioned read write python data engineering"
+ ]},
+ {c:"Databases",tag:"tag-b",qs:[
+  "psycopg2 bulk insert execute_values postgresql python",
+  "SQLAlchemy 2.0 ORM vs Core data engineering",
+  "pandas to_sql read_sql chunking large tables postgresql",
+  "SQLAlchemy connection pooling best practices"
+ ]},
+ {c:"PySpark",tag:"tag-c",qs:[
+  "PySpark RDD vs DataFrame when to use tutorial",
+  "PySpark broadcast join repartition coalesce performance",
+  "PySpark window functions rank lead lag tutorial",
+  "Adaptive Query Execution Spark 3 AQE tutorial"
+ ]},
+ {c:"Pipelines & ops",tag:"tag-g",qs:[
+  "Apache Airflow DAG tutorial python operators XCom",
+  "pytest mock S3 PostgreSQL data pipeline testing python",
+  "structured logging python json logger data pipeline",
+  "Docker containerise python data pipeline Dockerfile tutorial"
+ ]}
+];
+
+const LS_KEY='pyDE_done_v1';
+function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(done));}catch(e){}}
+function lsLoad(){try{const d=localStorage.getItem(LS_KEY);if(d)done=JSON.parse(d);}catch(e){}}
+function lsClear(){if(!confirm('Reset all progress? This cannot be undone.'))return;done={};lsSave();updStats();renderPlan();renderTrack();}
+
+let done={}, curW=1;
+lsLoad();
+const TK=(w,di,ti)=>`${w}_${di}_${ti}`;
+
+function showT(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  el.classList.add('on');
+}
+
+function initStats(){
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="sc"><div class="sn" id="s0">0</div><div class="sl">Tasks done</div></div>
+    <div class="sc"><div class="sn" id="s1">288</div><div class="sl">Total tasks</div></div>
+    <div class="sc"><div class="sn" id="s2">0%</div><div class="sl">Progress</div></div>
+    <div class="sc"><div class="sn">12 wks</div><div class="sl">Full plan</div></div>`;
+}
+
+function updStats(){
+  let tot=0,dn=0;
+  W.forEach(wk=>wk.days.forEach((d,di)=>d.ts.forEach((_,ti)=>{tot++;if(done[TK(wk.w,di,ti)])dn++;})));
+  document.getElementById('s0').textContent=dn;
+  document.getElementById('s1').textContent=tot;
+  document.getElementById('s2').textContent=Math.round(dn/tot*100)+'%';
+  document.getElementById('globalBar').style.width=Math.round(dn/tot*100)+'%';
+  updWProg();
+}
+
+function updWProg(){
+  W.forEach(wk=>{
+    let t=0,d=0;
+    wk.days.forEach((dy,di)=>dy.ts.forEach((_,ti)=>{t++;if(done[TK(wk.w,di,ti)])d++;}));
+    const p=t?Math.round(d/t*100):0;
+    const pb=document.getElementById('wpb'+wk.w);if(pb)pb.style.width=p+'%';
+    const pt=document.getElementById('wpt'+wk.w);if(pt)pt.textContent=p+'%';
+  });
+}
+
+function renderPlan(){
+  let h='';
+  W.forEach(wk=>{
+    const ph=phOf(wk.w);
+    let tot=0; wk.days.forEach(d=>tot+=d.ts.length);
+    h+=`<div class="card" style="padding:.6rem .9rem">
+      <div class="wh" onclick="togW(${wk.w})">
+        <div style="width:28px;height:28px;border-radius:50%;background:${ph.bg};color:${ph.tc};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0">W${wk.w}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${wk.theme}</div><div style="font-size:11px;color:#999">${ph.n} · ${tot} tasks</div></div>
+        <div class="mini-bar-wrap"><div class="mini-bar" id="wpb${wk.w}" style="width:0%"></div></div>
+        <span id="wpt${wk.w}" style="font-size:10px;color:#999;min-width:28px;text-align:right">0%</span>
+        <span id="war${wk.w}" style="font-size:9px;color:#bbb;margin-left:4px">▼</span>
+      </div>
+      <div id="wb${wk.w}" class="wb">`;
+    wk.days.forEach((day,di)=>{
+      h+=`<div class="day-block"><div class="day-label">${day.d} · <span style="text-transform:none">${day.t}</span></div>`;
+      day.ts.forEach((task,ti)=>{
+        const k=TK(wk.w,di,ti);
+        h+=`<div class="ti${done[k]?' done':''}" id="pti${k}" onclick="tT('${k}','p')">
+          <input type="checkbox" data-k="${k}" ${done[k]?'checked':''} onclick="event.stopPropagation();tT('${k}','p')">
+          <span>${task}</span></div>`;
+      });
+      h+=`</div>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('planHolder').innerHTML=h;
+}
+
+function togW(w){
+  const b=document.getElementById('wb'+w),a=document.getElementById('war'+w);
+  const o=b.classList.toggle('open'); a.textContent=o?'▲':'▼';
+}
+
+function renderTrack(){
+  document.getElementById('wsel').innerHTML=W.map(wk=>`<button class="wsb${curW===wk.w?' on':''}" onclick="setW(${wk.w},this)">W${wk.w}</button>`).join('');
+  renderTW();
+}
+
+function setW(w,el){
+  curW=w;
+  document.querySelectorAll('.wsb').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderTW();
+}
+
+function renderTW(){
+  const wk=W.find(x=>x.w===curW);if(!wk)return;
+  let wT=0,wD=0;
+  wk.days.forEach((d,di)=>d.ts.forEach((_,ti)=>{wT++;if(done[TK(wk.w,di,ti)])wD++;}));
+  const pct=wT?Math.round(wD/wT*100):0;
+  let h=`<div style="margin-bottom:1rem"><div style="display:flex;justify-content:space-between;margin-bottom:.4rem"><span style="font-size:13px;font-weight:500">Week ${wk.w}: ${wk.theme}</span><span style="font-size:12px;color:#888">${wD}/${wT} · ${pct}%</span></div><div style="height:4px;background:#eee;border-radius:2px;overflow:hidden"><div style="height:100%;background:#185FA5;border-radius:2px;width:${pct}%;transition:width .3s"></div></div></div>`;
+  wk.days.forEach((day,di)=>{
+    let dD=0; day.ts.forEach((_,ti)=>{if(done[TK(wk.w,di,ti)])dD++;});
+    const allDone=dD===day.ts.length;
+    h+=`<div class="card" style="${allDone?'border-left:3px solid #3B6D11;border-radius:3px 10px 10px 3px;':''}">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:.5rem">
+        <span style="background:${allDone?'#EAF3DE':'#f5f5f3'};color:${allDone?'#3B6D11':'#888'};font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px">${day.d}</span>
+        <span style="font-size:13px;font-weight:500">${day.t}</span>
+        <span style="margin-left:auto;font-size:11px;color:#aaa">${dD}/${day.ts.length}</span>
+      </div>`;
+    day.ts.forEach((task,ti)=>{
+      const k=TK(wk.w,di,ti);
+      h+=`<div class="ti${done[k]?' done':''}" onclick="tT('${k}','t')">
+        <input type="checkbox" ${done[k]?'checked':''} onclick="event.stopPropagation();tT('${k}','t')">
+        <span>${task}</span></div>`;
+    });
+    h+=`</div>`;
+  });
+  document.getElementById('trackHolder').innerHTML=h;
+}
+
+function tT(k,src){
+  done[k]=!done[k];if(!done[k])delete done[k];
+  lsSave();updStats();
+  if(src==='p'){
+    const cb=document.querySelector(`input[data-k="${k}"]`);
+    if(cb){cb.checked=!!done[k];cb.closest('.ti').classList.toggle('done',!!done[k]);}
+    updWProg();
+  } else renderTW();
+}
+
+function renderTeach(){
+  let h='';
+  TQ.forEach(cat=>{
+    h+=`<div style="margin-bottom:1.5rem"><div style="display:flex;align-items:center;gap:8px;margin-bottom:.65rem"><span class="${cat.tag}">${cat.c}</span></div><div class="q-grid">`;
+    cat.qs.forEach(q=>{
+      const url='https://www.google.com/search?q='+encodeURIComponent(q);
+      h+=`<button class="tbtn" onclick="window.open('${url}','_blank')"><span style="font-size:11px;color:#185FA5;float:right;margin-left:4px">↗</span>${q.replace(' site:realpython.com','').replace(' site:pandas.pydata.org','')}</button>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('teachHolder').innerHTML=h;
+}
+
+initStats(); renderPlan(); renderTrack(); renderTeach();
+</script>
+</body>
+</html>
